@@ -23,5 +23,5 @@ export default async function generateUploadUrl() {
 
   const url = await getSignedUrl(s3Client, command, { expiresIn: 3600 }); // Valid for 1 hour
 
-  return url;
+  return { url, key };
 }

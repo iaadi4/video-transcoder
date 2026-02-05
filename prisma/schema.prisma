@@ -1,8 +1,32 @@
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "postgresql"
+  provider = "postgresql" // or "mongodb"
+}
+
+enum VideoStatus {
+  INITIATED // presigned URL created, upload not done yet
+  PENDING // upload done, waiting for worker
+  PROCESSING // worker picked job
+  COMPLETED // transcoding done
+  FAILED // worker failed
+}
+
+model VideoJob {
+  id           String  @id @default(uuid())
+  rawKey       String  @unique
+  processedKey String?
+  originalName String?
+  size         Int?
+  mime         String?
+
+  status VideoStatus @default(INITIATED)
+  error  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
 }
