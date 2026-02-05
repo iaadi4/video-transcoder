@@ -43,7 +43,7 @@ export const createJob = async (req: Request, res: Response) => {
     },
   });
 
-  await myQueue.add("video-transcoding", key);
+  await myQueue.add("video-transcoding", { key });
 
   Send.success(res, { job: "started" });
 };
