@@ -1,9 +1,11 @@
 generator client {
   provider = "prisma-client-js"
+  output   = "../src/generated"
 }
 
 datasource db {
-  provider = "postgresql" // or "mongodb"
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
 }
 
 enum VideoStatus {

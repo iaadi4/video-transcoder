@@ -34,5 +34,16 @@ export const createJob = async (req: Request, res: Response) => {
     }
   }
 
+  await prisma.videoJob.update({
+    where: {
+      rawKey: key,
+    },
+    data: {
+      status: "PENDING",
+    },
+  });
+
   await myQueue.add("video-transcoding", key);
+
+  Send.success(res, { job: "started" });
 };
