@@ -96,9 +96,34 @@ async function runTest() {
       attempts++;
     }
 
-    if (status !== "COMPLETED" && status !== "FAILED") {
-      console.log("   ⚠️  Timed out waiting for final status.");
+    if (status !== "COMPLETED") {
+      console.log("   ⚠️  Timed out waiting for final status or job failed.");
+      return;
     }
+
+    console.log("4️⃣  Testing Download Route...");
+    const job = await prisma.videoJob.findUnique({
+      where: { rawKey: key },
+    });
+
+    if (!job) throw new Error("Job unexpectedly missing");
+
+    const downloadRes = await fetch(`${API_URL}/download/${job.id}`);
+
+    if (!downloadRes.ok) {
+      throw new Error(
+        `Failed to get download URL: ${downloadRes.status} ${downloadRes.statusText}`,
+      );
+    }
+
+    const downloadData = await downloadRes.json();
+    console.log("   ✅ Download URL Response:", downloadData);
+
+    if (!downloadData.data.url) {
+      throw new Error("Download URL missing in response");
+    }
+
+    console.log("   ✅ Download URL received successfully!");
   } catch (error) {
     console.error("❌ Test Failed:", error);
     process.exit(1);
